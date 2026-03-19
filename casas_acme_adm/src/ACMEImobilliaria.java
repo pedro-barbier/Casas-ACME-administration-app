@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class ACMEImobilliaria {
+    private Clientela clientela;
     private Condominio condominio;
     private Scanner entrada;
 
     public ACMEImobilliaria() {
+        clientela = new Clientela();
         condominio = new Condominio();
         entrada = new Scanner(System.in);
     }
@@ -40,6 +42,15 @@ public class ACMEImobilliaria {
                 case 4:
                     removerAbaixoDeValor();
                     break;
+                case 5:
+                    cadastrarCliente();
+                    break;
+                case 6:
+                    cadastrarCasaCliente();
+                    break;
+                case 7:
+                    listarCasasCliente();
+                    break;
                 case 99:
                     easterEgg();
                     break;
@@ -60,6 +71,9 @@ public class ACMEImobilliaria {
         System.out.println("[2] Consultar uma casa");
         System.out.println("[3] Listar todas as casas");
         System.out.println("[4] Remover casas abaixo de um valor determinado");
+        System.out.println("[5] Cadastrar um novo cliente");
+        System.out.println("[6] Cadastrar uma compra de casa por um cliente");
+        System.out.println("[7] Listar as casas compradas por um cliente");
     }
 
     /**
@@ -148,6 +162,72 @@ public class ACMEImobilliaria {
         System.out.println("Ação realizada!");
 
     }
+
+    private void cadastrarCliente(){
+        System.out.println("Qual o nome do cliente o qual você deseja cadastrar?");
+        System.out.println("----------------------");
+        String valor = entrada.nextLine();
+
+        Cliente c = new Cliente(valor);
+
+        clientela.cadastrarCliente(c);
+
+        System.out.println("----------------------");
+        System.out.println("Ação realizada!");
+    }
+
+    private void cadastrarCasaCliente(){
+        System.out.println("Cadastrar uma compra de casa por um cliente");
+        System.out.println("----------------------");
+
+        System.out.println("Qual seria o cliente?");
+        System.out.println("----------------------");
+        String nome = entrada.nextLine();
+
+        System.out.println("Qual o endereço da casa?");
+        System.out.println("----------------------");
+        String endereco = entrada.nextLine();
+
+        Casa casa = condominio.consultarCasaEndereco(endereco);
+        Cliente cliente = clientela.consultarClientePorNome(nome);
+        if (casa == null || cliente == null)
+            System.out.println("Cliente ou casa nao encontrado/a.");
+        else {
+            cliente.comprarCasa(casa);
+            System.out.println("Casa cadastrada no nome do cliente!");
+        }
+    }
+
+    public void listarCasasCliente(){
+        System.out.println("Listar as casas compradas por um cliente");
+        System.out.println("----------------------");
+
+        System.out.println("Qual seria o cliente?");
+        System.out.println("----------------------");
+        String nome = entrada.nextLine();
+        System.out.println("----------------------");
+
+        Cliente cliente = clientela.consultarClientePorNome(nome);
+        if (cliente == null) {
+            System.out.println("Cliente não encontrado");
+        } else {
+            ArrayList<Casa> casas = cliente.consultarCasasCompradas();
+            if (casas.isEmpty()) {
+                System.out.println("O cliente não possui casas registradas");
+            } else {
+                System.out.println("Casas em nome de " + nome +":");
+
+                for (int i = 0; i < casas.size(); i++) {
+                    Casa casa = casas.get(i);
+                    System.out.println("Tamanho: " + casa.getTamanho());
+                    System.out.println("Valor: " + casa.getValor());
+                    System.out.println("Endereco: " + casa.getEndereco());
+                    System.out.println("--------------------------");
+                }
+            }
+        }
+    }
+    
 
     /**
      * Opcao oculta
